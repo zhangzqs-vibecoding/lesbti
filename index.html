@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>lesbti - 你的关系气场是什么类型？</title>
+<style>
+:root {
+  --pink: #FF6B9D;
+  --purple: #C084FC;
+  --bg: #FFF5F7;
+  --card: #FFFFFF;
+  --text: #2D1B33;
+  --text-light: #8B7A94;
+  --bar-bg: #F0E6F3;
+  --radius: 16px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.container {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+}
+.page {
+  display: none;
+  padding: 24px 20px;
+  min-height: 100vh;
+  animation: fadeIn 0.4s ease;
+}
+.page.active { display: flex; flex-direction: column; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Welcome */
+#welcome {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  color: #fff;
+}
+#welcome .logo { font-size: 56px; margin-bottom: 12px; }
+#welcome h1 { font-size: 40px; font-weight: 800; letter-spacing: 2px; margin-bottom: 8px; }
+#welcome .subtitle { font-size: 18px; opacity: 0.9; margin-bottom: 32px; }
+#welcome .desc { font-size: 14px; opacity: 0.75; line-height: 1.8; margin-bottom: 40px; max-width: 320px; }
+.btn {
+  display: inline-block;
+  padding: 14px 48px;
+  border-radius: 40px;
+  border: none;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.btn-primary {
+  background: #fff;
+  color: var(--pink);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+.btn-primary:hover { transform: scale(1.05); }
+.btn-outline {
+  background: transparent;
+  color: #fff;
+  border: 2px solid rgba(255,255,255,0.6);
+  margin-top: 12px;
+  font-size: 14px;
+  padding: 10px 32px;
+}
+
+/* Quiz */
+#quiz { padding-top: 0; }
+.progress-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  padding: 16px 0 12px;
+}
+.progress-track {
+  height: 6px;
+  background: var(--bar-bg);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--pink), var(--purple));
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+.progress-text {
+  text-align: right;
+  font-size: 12px;
+  color: var(--text-light);
+  margin-top: 6px;
+}
+.quiz-content { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.question-text {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.5;
+  margin-bottom: 28px;
+  min-height: 60px;
+}
+.options { display: flex; flex-direction: column; gap: 12px; }
+.option {
+  padding: 16px 20px;
+  background: var(--card);
+  border-radius: var(--radius);
+  border: 2px solid transparent;
+  font-size: 15px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: all 0.25s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.option:hover { border-color: var(--pink); transform: translateX(4px); }
+.option:active { transform: scale(0.98); }
+
+/* Result */
+#result { align-items: center; padding-bottom: 40px; }
+.result-header {
+  text-align: center;
+  margin-bottom: 24px;
+  width: 100%;
+}
+.result-emoji { font-size: 72px; margin-bottom: 8px; }
+.result-type { font-size: 32px; font-weight: 800; }
+.result-en { font-size: 14px; color: var(--text-light); margin-top: 4px; }
+.result-summary {
+  font-size: 15px;
+  color: var(--text-light);
+  margin-top: 8px;
+  line-height: 1.6;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 20px 0;
+}
+.tag {
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  background: linear-gradient(135deg, rgba(255,107,157,0.15), rgba(192,132,252,0.15));
+  color: var(--pink);
+  border: 1px solid rgba(255,107,157,0.3);
+}
+.dimensions {
+  width: 100%;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin: 16px 0;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.dim-row { margin-bottom: 16px; }
+.dim-row:last-child { margin-bottom: 0; }
+.dim-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.dim-name { font-weight: 600; }
+.dim-value { color: var(--pink); font-weight: 700; }
+.dim-bar {
+  height: 8px;
+  background: var(--bar-bg);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.dim-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--pink), var(--purple));
+  width: 0;
+  transition: width 1s ease;
+}
+.interpretation {
+  width: 100%;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin: 16px 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.result-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  width: 100%;
+}
+.btn-share {
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  color: #fff;
+  border: none;
+  padding: 14px 40px;
+  border-radius: 40px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.btn-share:hover { transform: scale(1.05); }
+.btn-restart {
+  background: transparent;
+  color: var(--text-light);
+  border: none;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.poster-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 100;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.poster-modal.show { display: flex; }
+.poster-modal canvas {
+  max-width: 100%;
+  max-height: 80vh;
+  border-radius: var(--radius);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.poster-actions {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+}
+.poster-actions button {
+  padding: 12px 28px;
+  border-radius: 30px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.poster-save { background: var(--pink); color: #fff; }
+.poster-close { background: rgba(255,255,255,0.9); color: var(--text); }
+
+.footer {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-light);
+  margin-top: 24px;
+  opacity: 0.6;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- Welcome -->
+  <div id="welcome" class="page active">
+    <div class="logo">&#128062;</div>
+    <h1>lesbti</h1>
+    <div class="subtitle">你的关系气场是什么类型？</div>
+    <div class="desc">
+      8个维度 &middot; 20道题 &middot; 测出你在恋爱中的动物系人格<br>
+      猫系？犬系？还是隐藏的蛇系？<br>
+      <span style="opacity:0.7;font-size:12px;">仅供娱乐，请勿当真 :)</span>
+    </div>
+    <button class="btn btn-primary" onclick="startQuiz()">开始测试</button>
+  </div>
+
+  <!-- Quiz -->
+  <div id="quiz" class="page">
+    <div class="progress-bar">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text" id="progressText">1 / 20</div>
+    </div>
+    <div class="quiz-content">
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsContainer"></div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div id="result" class="page">
+    <div class="result-header">
+      <div class="result-emoji" id="resultEmoji"></div>
+      <div class="result-type" id="resultType"></div>
+      <div class="result-en" id="resultEn"></div>
+      <div class="result-summary" id="resultSummary"></div>
+    </div>
+    <div class="tags" id="tagsContainer"></div>
+    <div class="dimensions" id="dimensionsContainer"></div>
+    <div class="interpretation" id="interpretation"></div>
+    <div class="result-actions">
+      <button class="btn-share" onclick="showPoster()">生成分享海报</button>
+      <button class="btn-restart" onclick="restart()">重新测试</button>
+    </div>
+    <div class="footer">lesbti &middot; 仅供娱乐</div>
+  </div>
+</div>
+
+<!-- Poster Modal -->
+<div class="poster-modal" id="posterModal">
+  <canvas id="posterCanvas" width="750" height="1100"></canvas>
+  <div class="poster-actions">
+    <button class="poster-save" onclick="savePoster()">保存图片</button>
+    <button class="poster-close" onclick="closePoster()">关闭</button>
+  </div>
+</div>
+
+<script>
+const DIMS = ['dominant','caring','surrender','spiritual','attachment','flirt','boundary','softness'];
+const DIM_NAMES = {
+  dominant: '主导感', caring: '照顾倾向', surrender: '交出控制',
+  spiritual: '精神恋爱', attachment: '依恋强度', flirt: '撩拨张力',
+  boundary: '回避边界', softness: '妹感柔软度'
+};
+const DIM_COLORS = {
+  dominant: '#FF6B9D', caring: '#C084FC', surrender: '#60A5FA',
+  spiritual: '#34D399', attachment: '#FBBF24', flirt: '#F472B6',
+  boundary: '#A78BFA', softness: '#FB923C'
+};
+
+const ANIMAL_TYPES = [
+  {
+    id: 'cat', emoji: '🐱', name: '猫系', en: 'Chaotic Switch',
+    summary: '可攻可受、状态灵活，主导力强、边界感极高，性格带反差感',
+    template: { dominant: 75, caring: 50, surrender: 50, spiritual: 65, attachment: 60, flirt: 65, boundary: 85, softness: 55 },
+    interpretation: (s) => `你是一只典型的猫系恋人。表面上看起来高冷不可接近，但内心其实藏着丰富的情感世界。你的主导感得分${s.dominant}，说明你在关系中喜欢掌控节奏；而回避边界高达${s.boundary}，意味着你非常需要个人空间。这种"想靠近又推开"的反差感，正是你最大的魅力所在。${s.flirt > 65 ? '你的撩拨张力也很高，不经意间就能让人心动。' : ''}${s.softness > 60 ? '偶尔流露出的柔软一面，更是让人欲罢不能。' : ''}`
+  },
+  {
+    id: 'dog', emoji: '🐶', name: '犬系', en: 'Loyal Top',
+    summary: '忠诚专一、温暖守护，在关系中是可靠的港湾',
+    template: { dominant: 70, caring: 80, surrender: 30, spiritual: 55, attachment: 75, flirt: 45, boundary: 30, softness: 40 },
+    interpretation: (s) => `你是一只温暖的犬系恋人。照顾倾向高达${s.caring}，你总是把伴侣的需求放在第一位。依恋强度${s.attachment}说明你对感情非常投入，一旦认定就会全力以赴。你的主导感${s.dominant}让你在关系中扮演保护者的角色，而较低的回避边界意味着你愿意和伴侣分享一切。${s.surrender < 40 ? '你不太习惯交出控制权，因为你觉得照顾对方是你的责任。' : ''}`
+  },
+  {
+    id: 'fox', emoji: '🦊', name: '狐系', en: 'Smooth Operator',
+    summary: '魅力四射、撩人于无形，是恋爱中的高手',
+    template: { dominant: 75, caring: 45, surrender: 35, spiritual: 70, attachment: 45, flirt: 85, boundary: 55, softness: 40 },
+    interpretation: (s) => `你是一只迷人的狐系恋人。撩拨张力高达${s.flirt}，你天生就知道如何让人心动。主导感${s.dominant}和精神恋爱${s.spiritual}的组合，让你在恋爱中既主动又有深度。你不是那种会黏人的类型，但你的一颦一笑都能让人魂牵梦绕。${s.boundary > 60 ? '你保持着恰到好处的神秘感，让人越陷越深。' : ''}`
+  },
+  {
+    id: 'bunny', emoji: '🐰', name: '兔系', en: 'Soft Bottom',
+    summary: '软萌可爱、撒娇高手，让人忍不住想保护',
+    template: { dominant: 25, caring: 65, surrender: 75, spiritual: 50, attachment: 70, flirt: 40, boundary: 25, softness: 85 },
+    interpretation: (s) => `你是一只软萌的兔系恋人。妹感柔软度高达${s.softness}，你的撒娇功力无人能敌。交出控制${s.surrender}说明你很享受被照顾的感觉，而照顾倾向${s.caring}又说明你同时也愿意为对方付出。你就像一颗甜甜的糖果，让人忍不住想要捧在手心里。${s.attachment > 70 ? '你的依恋感很强，恋爱中的你黏人又可爱。' : ''}`
+  },
+  {
+    id: 'eagle', emoji: '🦅', name: '鹰系', en: 'Independent Power',
+    summary: '独立自信、气场强大，是关系中的女王',
+    template: { dominant: 85, caring: 40, surrender: 15, spiritual: 60, attachment: 25, flirt: 55, boundary: 85, softness: 20 },
+    interpretation: (s) => `你是一只高飞的鹰系恋人。主导感${s.dominant}和回避边界${s.boundary}双双拉满，你在关系中是绝对的主导者。依恋强度只有${s.attachment}，说明你非常独立，不会因为恋爱而失去自我。${s.flirt > 50 ? '你的魅力是那种高冷型的，不需要刻意撩人就自带气场。' : '你不太喜欢暧昧游戏，更看重实质性的连接。'}你追求的是势均力敌的恋爱关系。`
+  },
+  {
+    id: 'whale', emoji: '🐋', name: '鲸系', en: 'Deep Lover',
+    summary: '深情内敛、慢热专一，爱得深沉而持久',
+    template: { dominant: 45, caring: 75, surrender: 50, spiritual: 85, attachment: 75, flirt: 30, boundary: 45, softness: 55 },
+    interpretation: (s) => `你是一只深海的鲸系恋人。精神恋爱高达${s.spiritual}，你极度重视灵魂层面的连接。照顾倾向${s.caring}和依恋强度${s.attachment}都很高，说明你一旦爱上就会全心全意地付出。${s.flirt < 40 ? '你不太擅长撩人，但你的深情本身就是最大的吸引力。' : ''}你的爱像海洋一样深沉而广阔，虽然慢热，但一旦认定就不会轻易放手。`
+  },
+  {
+    id: 'snake', emoji: '🐍', name: '蛇系', en: 'Mysterious Edge',
+    summary: '神秘危险、若即若离，让人又爱又怕',
+    template: { dominant: 65, caring: 30, surrender: 25, spiritual: 55, attachment: 35, flirt: 80, boundary: 75, softness: 25 },
+    interpretation: (s) => `你是一条迷人的蛇系恋人。撩拨张力${s.flirt}和回避边界${s.boundary}都很高，你总是若即若离，让人捉摸不透。你的主导感${s.dominant}让你在关系中游刃有余，而较低的交出控制意味着你从不会轻易交付真心。${s.attachment < 40 ? '你对感情保持着一定的距离感，这反而让人更加着迷。' : ''}你是那种让人又爱又怕的存在。`
+  },
+  {
+    id: 'bear', emoji: '🐻', name: '熊系', en: 'Warm Hug',
+    summary: '温暖治愈、拥抱满分，是最好的避风港',
+    template: { dominant: 40, caring: 80, surrender: 55, spiritual: 55, attachment: 70, flirt: 35, boundary: 30, softness: 70 },
+    interpretation: (s) => `你是一只温暖的熊系恋人。照顾倾向${s.caring}和妹感柔软度${s.softness}都很高，你既能照顾人也懂得示弱。依恋强度${s.attachment}说明你在感情中很投入，喜欢和伴侣黏在一起。${s.boundary < 40 ? '你的边界感很低，愿意和伴侣分享生活的一切。' : ''}和你在一起就像被一个大大的拥抱包围，温暖又安心。`
+  }
+];
+
+const QUESTIONS = [
+  {
+    id: 1, question: '和女朋友吵架了，你通常会？',
+    options: [
+      { text: '先道歉，不管谁对谁错，不想她不开心', scores: { dominant:2,caring:5,surrender:4,spiritual:2,attachment:4,flirt:1,boundary:1,softness:4 }},
+      { text: '冷战，等她来找我', scores: { dominant:4,caring:1,surrender:1,spiritual:2,attachment:2,flirt:2,boundary:5,softness:1 }},
+      { text: '冷静分析，讲道理解决问题', scores: { dominant:5,caring:3,surrender:1,spiritual:4,attachment:2,flirt:1,boundary:3,softness:1 }},
+      { text: '委屈哭了，然后被她哄好', scores: { dominant:1,caring:2,surrender:5,spiritual:2,attachment:5,flirt:2,boundary:1,softness:5 }}
+    ]
+  },
+  {
+    id: 2, question: '约会时你更倾向于？',
+    options: [
+      { text: '我来安排一切，她跟着就好', scores: { dominant:5,caring:4,surrender:1,spiritual:2,attachment:3,flirt:2,boundary:2,softness:1 }},
+      { text: '两个人商量着来，一起做决定', scores: { dominant:3,caring:3,surrender:3,spiritual:3,attachment:3,flirt:2,boundary:3,softness:2 }},
+      { text: '看她想去哪，我都行', scores: { dominant:1,caring:4,surrender:5,spiritual:2,attachment:4,flirt:1,boundary:1,softness:4 }},
+      { text: '偷偷策划一个惊喜给她', scores: { dominant:4,caring:5,surrender:2,spiritual:4,attachment:4,flirt:4,boundary:2,softness:3 }}
+    ]
+  },
+  {
+    id: 3, question: '看到一个超好看的女生路过，你会？',
+    options: [
+      { text: '多看几眼，然后假装没事', scores: { dominant:2,caring:1,surrender:2,spiritual:2,attachment:1,flirt:3,boundary:3,softness:2 }},
+      { text: '忍不住跟女朋友说"那个好好看"', scores: { dominant:2,caring:2,surrender:3,spiritual:3,attachment:3,flirt:2,boundary:1,softness:3 }},
+      { text: '内心毫无波澜，只想快点到女朋友身边', scores: { dominant:2,caring:4,surrender:3,spiritual:4,attachment:5,flirt:1,boundary:2,softness:3 }},
+      { text: '心想"要是能加个微信就好了"', scores: { dominant:3,caring:1,surrender:2,spiritual:1,attachment:1,flirt:5,boundary:3,softness:1 }}
+    ]
+  },
+  {
+    id: 4, question: '女朋友生病了，你会？',
+    options: [
+      { text: '立刻飞奔过去照顾她，买药煮粥一条龙', scores: { dominant:3,caring:5,surrender:2,spiritual:2,attachment:4,flirt:1,boundary:1,softness:3 }},
+      { text: '远程叮嘱她吃药休息，发一堆关心消息', scores: { dominant:2,caring:4,surrender:2,spiritual:3,attachment:4,flirt:2,boundary:3,softness:3 }},
+      { text: '直接出现在她家门口，什么都不说就开始干活', scores: { dominant:5,caring:5,surrender:1,spiritual:3,attachment:4,flirt:1,boundary:1,softness:2 }},
+      { text: '心疼但不知道该做什么，问她需要什么', scores: { dominant:1,caring:3,surrender:4,spiritual:2,attachment:3,flirt:1,boundary:2,softness:4 }}
+    ]
+  },
+  {
+    id: 5, question: '深夜emo的时候，你最想找？',
+    options: [
+      { text: '女朋友，想听她声音', scores: { dominant:2,caring:2,surrender:4,spiritual:3,attachment:5,flirt:2,boundary:1,softness:4 }},
+      { text: '闺蜜，一起吐槽', scores: { dominant:2,caring:2,surrender:2,spiritual:2,attachment:3,flirt:1,boundary:2,softness:2 }},
+      { text: '谁也不找，自己消化', scores: { dominant:4,caring:1,surrender:1,spiritual:3,attachment:1,flirt:1,boundary:5,softness:1 }},
+      { text: '发一条朋友圈等她来关心我', scores: { dominant:2,caring:2,surrender:3,spiritual:2,attachment:4,flirt:4,boundary:2,softness:3 }}
+    ]
+  },
+  {
+    id: 6, question: '在亲密关系中，你更享受？',
+    options: [
+      { text: '被对方依赖的感觉', scores: { dominant:5,caring:4,surrender:1,spiritual:3,attachment:3,flirt:2,boundary:2,softness:1 }},
+      { text: '依赖对方的感觉', scores: { dominant:1,caring:2,surrender:5,spiritual:3,attachment:5,flirt:2,boundary:1,softness:5 }},
+      { text: '两个人平等相处', scores: { dominant:3,caring:3,surrender:3,spiritual:4,attachment:3,flirt:2,boundary:3,softness:2 }},
+      { text: '偶尔我依赖她，偶尔她依赖我', scores: { dominant:3,caring:3,surrender:3,spiritual:3,attachment:3,flirt:3,boundary:3,softness:3 }}
+    ]
+  },
+  {
+    id: 7, question: '你对"称呼"这件事怎么看？',
+    options: [
+      { text: '喜欢叫她"老婆""宝贝"，也想被叫"老公"', scores: { dominant:4,caring:3,surrender:2,spiritual:2,attachment:4,flirt:4,boundary:1,softness:2 }},
+      { text: '喜欢被叫"姐姐"，很吃这一套', scores: { dominant:3,caring:3,surrender:3,spiritual:2,attachment:3,flirt:4,boundary:2,softness:4 }},
+      { text: '叫名字就好，不太在意这些', scores: { dominant:3,caring:2,surrender:2,spiritual:3,attachment:2,flirt:1,boundary:4,softness:1 }},
+      { text: '喜欢各种奇奇怪怪的昵称', scores: { dominant:2,caring:3,surrender:3,spiritual:3,attachment:3,flirt:3,boundary:2,softness:4 }}
+    ]
+  },
+  {
+    id: 8, question: '逛街时看到好看的衣服，你会？',
+    options: [
+      { text: '想象她穿上的样子，然后买给她', scores: { dominant:3,caring:5,surrender:2,spiritual:3,attachment:3,flirt:3,boundary:1,softness:3 }},
+      { text: '拍照发给她问好不好看', scores: { dominant:2,caring:3,surrender:3,spiritual:2,attachment:4,flirt:2,boundary:2,softness:3 }},
+      { text: '买情侣款，必须一起穿', scores: { dominant:3,caring:3,surrender:2,spiritual:2,attachment:5,flirt:3,boundary:1,softness:3 }},
+      { text: '给自己买，好看最重要', scores: { dominant:4,caring:1,surrender:1,spiritual:1,attachment:1,flirt:4,boundary:4,softness:1 }}
+    ]
+  },
+  {
+    id: 9, question: '女朋友和别人走得很近，你会？',
+    options: [
+      { text: '表面不在意，内心疯狂吃醋', scores: { dominant:3,caring:2,surrender:2,spiritual:3,attachment:4,flirt:2,boundary:4,softness:3 }},
+      { text: '直接告诉她我不开心', scores: { dominant:5,caring:2,surrender:2,spiritual:3,attachment:4,flirt:1,boundary:2,softness:2 }},
+      { text: '默默观察，不表现出来', scores: { dominant:3,caring:1,surrender:1,spiritual:3,attachment:3,flirt:2,boundary:5,softness:1 }},
+      { text: '也去找别人玩，看谁先急', scores: { dominant:4,caring:1,surrender:1,spiritual:1,attachment:2,flirt:5,boundary:3,softness:1 }}
+    ]
+  },
+  {
+    id: 10, question: '你觉得恋爱中最重要的是？',
+    options: [
+      { text: '信任和安全感', scores: { dominant:2,caring:4,surrender:3,spiritual:4,attachment:5,flirt:1,boundary:2,softness:3 }},
+      { text: '心动和激情', scores: { dominant:3,caring:2,surrender:2,spiritual:3,attachment:3,flirt:5,boundary:3,softness:2 }},
+      { text: '精神上的共鸣', scores: { dominant:2,caring:3,surrender:2,spiritual:5,attachment:3,flirt:2,boundary:3,softness:2 }},
+      { text: '彼此独立又相互支持', scores: { dominant:4,caring:3,surrender:2,spiritual:4,attachment:2,flirt:2,boundary:5,softness:1 }}
+    ]
+  },
+  {
+    id: 11, question: '她突然从背后抱住你，你第一反应？',
+    options: [
+      { text: '心跳加速，脸红到不行', scores: { dominant:1,caring:2,surrender:4,spiritual:3,attachment:4,flirt:2,boundary:1,softness:5 }},
+      { text: '反手把她拉到前面，亲上去', scores: { dominant:5,caring:2,surrender:1,spiritual:2,attachment:3,flirt:5,boundary:1,softness:1 }},
+      { text: '享受这个moment，轻轻靠在她身上', scores: { dominant:2,caring:3,surrender:4,spiritual:4,attachment:4,flirt:3,boundary:2,softness:4 }},
+      { text: '吓一跳，然后笑着说"你干嘛"', scores: { dominant:2,caring:2,surrender:2,spiritual:2,attachment:2,flirt:2,boundary:3,softness:3 }}
+    ]
+  },
+  {
+    id: 12, question: '你更喜欢哪种约会方式？',
+    options: [
+      { text: '一起宅在家看电影、做饭', scores: { dominant:2,caring:4,surrender:3,spiritual:4,attachment:5,flirt:2,boundary:2,softness:3 }},
+      { text: '去冒险、探店、尝试新事物', scores: { dominant:4,caring:2,surrender:2,spiritual:2,attachment:2,flirt:4,boundary:3,softness:2 }},
+      { text: '安静的咖啡厅，聊一整个下午', scores: { dominant:2,caring:3,surrender:2,spiritual:5,attachment:3,flirt:3,boundary:3,softness:2 }},
+      { text: '精心策划的浪漫惊喜', scores: { dominant:4,caring:5,surrender:2,spiritual:4,attachment:4,flirt:5,boundary:2,softness:3 }}
+    ]
+  },
+  {
+    id: 13, question: '发消息时你更常？',
+    options: [
+      { text: '秒回，看到就回', scores: { dominant:2,caring:3,surrender:3,spiritual:2,attachment:5,flirt:2,boundary:1,softness:4 }},
+      { text: '看心情，想回就回', scores: { dominant:4,caring:1,surrender:1,spiritual:2,attachment:1,flirt:3,boundary:5,softness:1 }},
+      { text: '故意等一会儿再回，不能显得太急', scores: { dominant:3,caring:1,surrender:1,spiritual:2,attachment:3,flirt:4,boundary:4,softness:2 }},
+      { text: '发一堆表情包和语音', scores: { dominant:2,caring:3,surrender:3,spiritual:2,attachment:4,flirt:3,boundary:1,softness:5 }}
+    ]
+  },
+  {
+    id: 14, question: '你对"公开关系"这件事怎么看？',
+    options: [
+      { text: '想让全世界都知道她是我女朋友', scores: { dominant:4,caring:3,surrender:2,spiritual:2,attachment:5,flirt:3,boundary:1,softness:2 }},
+      { text: '顺其自然，不用刻意公开', scores: { dominant:3,caring:2,surrender:3,spiritual:3,attachment:3,flirt:2,boundary:3,softness:2 }},
+      { text: '看对方意愿，尊重她的选择', scores: { dominant:2,caring:4,surrender:4,spiritual:3,attachment:3,flirt:1,boundary:2,softness:3 }},
+      { text: '不太想公开，保持低调', scores: { dominant:3,caring:1,surrender:1,spiritual:3,attachment:1,flirt:2,boundary:5,softness:1 }}
+    ]
+  },
+  {
+    id: 15, question: '她送你一个不太喜欢的礼物，你会？',
+    options: [
+      { text: '开心收下，心意最重要', scores: { dominant:1,caring:4,surrender:3,spiritual:4,attachment:4,flirt:1,boundary:1,softness:4 }},
+      { text: '委婉暗示她下次可以送别的', scores: { dominant:3,caring:2,surrender:2,spiritual:2,attachment:2,flirt:2,boundary:3,softness:2 }},
+      { text: '直接说不喜欢，但会很温柔地说', scores: { dominant:5,caring:3,surrender:1,spiritual:3,attachment:2,flirt:1,boundary:4,softness:2 }},
+      { text: '很感动，因为她是用心选的', scores: { dominant:1,caring:5,surrender:4,spiritual:5,attachment:5,flirt:1,boundary:1,softness:4 }}
+    ]
+  },
+  {
+    id: 16, question: '你觉得自己在恋爱中是？',
+    options: [
+      { text: '付出型，总是想给对方最好的', scores: { dominant:3,caring:5,surrender:2,spiritual:3,attachment:4,flirt:2,boundary:1,softness:3 }},
+      { text: '享受型，喜欢被宠爱被照顾', scores: { dominant:1,caring:2,surrender:5,spiritual:2,attachment:4,flirt:3,boundary:1,softness:5 }},
+      { text: '掌控型，喜欢主导关系的走向', scores: { dominant:5,caring:2,surrender:1,spiritual:3,attachment:2,flirt:3,boundary:4,softness:1 }},
+      { text: '平衡型，有来有往才健康', scores: { dominant:3,caring:3,surrender:3,spiritual:4,attachment:3,flirt:2,boundary:3,softness:2 }}
+    ]
+  },
+  {
+    id: 17, question: '你更在意女朋友的？',
+    options: [
+      { text: '内在，三观和灵魂的契合', scores: { dominant:2,caring:3,surrender:2,spiritual:5,attachment:3,flirt:1,boundary:3,softness:2 }},
+      { text: '外在，第一眼的心动', scores: { dominant:3,caring:1,surrender:2,spiritual:1,attachment:2,flirt:5,boundary:3,softness:2 }},
+      { text: '对我的态度，是否真心对我好', scores: { dominant:2,caring:4,surrender:3,spiritual:3,attachment:5,flirt:1,boundary:2,softness:3 }},
+      { text: '相处的感觉，舒不舒服', scores: { dominant:3,caring:3,surrender:3,spiritual:4,attachment:3,flirt:2,boundary:4,softness:2 }}
+    ]
+  },
+  {
+    id: 18, question: '朋友说你看起来很"铁t"，你？',
+    options: [
+      { text: '暗爽，这就是我要的人设', scores: { dominant:5,caring:2,surrender:1,spiritual:2,attachment:1,flirt:3,boundary:3,softness:1 }},
+      { text: '无所谓，随便你们怎么说', scores: { dominant:3,caring:1,surrender:2,spiritual:3,attachment:1,flirt:2,boundary:4,softness:1 }},
+      { text: '有点不开心，我明明很软的', scores: { dominant:1,caring:2,surrender:3,spiritual:2,attachment:2,flirt:2,boundary:2,softness:5 }},
+      { text: '反问"难道不像吗？"', scores: { dominant:4,caring:1,surrender:1,spiritual:1,attachment:1,flirt:4,boundary:3,softness:1 }}
+    ]
+  },
+  {
+    id: 19, question: '理想的相处模式是？',
+    options: [
+      { text: '每天黏在一起，做什么都要一起', scores: { dominant:2,caring:3,surrender:3,spiritual:3,attachment:5,flirt:3,boundary:1,softness:4 }},
+      { text: '各自有空间，但每天都要联系', scores: { dominant:3,caring:3,surrender:2,spiritual:4,attachment:3,flirt:2,boundary:4,softness:2 }},
+      { text: '想见就见，不强求', scores: { dominant:4,caring:1,surrender:1,spiritual:3,attachment:1,flirt:3,boundary:5,softness:1 }},
+      { text: '住在一起，但各自有独处时间', scores: { dominant:3,caring:4,surrender:3,spiritual:4,attachment:4,flirt:2,boundary:3,softness:2 }}
+    ]
+  },
+  {
+    id: 20, question: '如果要给恋爱打分，你会给"安全感"多少分？',
+    options: [
+      { text: '满分，安全感是一切的基础', scores: { dominant:2,caring:4,surrender:4,spiritual:4,attachment:5,flirt:1,boundary:2,softness:4 }},
+      { text: '7分，太安全会没有激情', scores: { dominant:4,caring:2,surrender:2,spiritual:3,attachment:2,flirt:5,boundary:3,softness:2 }},
+      { text: '5分，安全感要自己给自己', scores: { dominant:5,caring:2,surrender:1,spiritual:3,attachment:1,flirt:2,boundary:5,softness:1 }},
+      { text: '8分，但安全感不等于束缚', scores: { dominant:3,caring:3,surrender:2,spiritual:4,attachment:3,flirt:2,boundary:4,softness:2 }}
+    ]
+  }
+];
+
+const TAG_RULES = [
+  { check: (s) => s.boundary > 70 && s.dominant > 70, tag: '反差人格' },
+  { check: (s) => s.boundary > 70 && s.softness > 60, tag: '外硬内软' },
+  { check: (s) => s.dominant > 70 && s.caring > 70, tag: '霸道宠溺' },
+  { check: (s) => s.surrender > 70 && s.softness > 70, tag: '撒娇天才' },
+  { check: (s) => s.flirt > 70 && s.boundary > 60, tag: '若即若离' },
+  { check: (s) => s.attachment > 70 && s.caring > 70, tag: '黏人甜心' },
+  { check: (s) => s.spiritual > 70 && s.attachment > 60, tag: '灵魂伴侣型' },
+  { check: (s) => s.dominant > 70 && s.surrender < 35, tag: '绝不低头' },
+  { check: (s) => s.flirt > 70 && s.dominant > 60, tag: '撩人于无形' },
+  { check: (s) => s.boundary > 70 && s.attachment < 35, tag: '独来独往' },
+  { check: (s) => s.softness > 70 && s.surrender > 60, tag: '小哭包' },
+  { check: (s) => s.caring > 70 && s.boundary < 40, tag: '无私奉献' },
+  { check: (s) => s.flirt > 65 && s.softness > 65, tag: '又撩又软' },
+  { check: (s) => s.dominant > 65 && s.flirt > 65, tag: '女王气场' },
+  { check: (s) => s.spiritual > 70 && s.boundary > 60, tag: '精神洁癖' },
+  { check: (s) => s.attachment > 75 && s.surrender > 60, tag: '重度依恋' },
+];
+
+let state = { current: 0, answers: [], scores: {} };
+
+function init() {
+  DIMS.forEach(d => state.scores[d] = 0);
+  showPage('welcome');
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startQuiz() {
+  state = { current: 0, answers: [], scores: {} };
+  DIMS.forEach(d => state.scores[d] = 0);
+  showPage('quiz');
+  renderQuiz(0);
+}
+
+function renderQuiz(idx) {
+  const q = QUESTIONS[idx];
+  document.getElementById('progressFill').style.width = ((idx + 1) / QUESTIONS.length * 100) + '%';
+  document.getElementById('progressText').textContent = `${idx + 1} / ${QUESTIONS.length}`;
+  document.getElementById('questionText').textContent = q.question;
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.textContent = opt.text;
+    div.onclick = () => selectAnswer(idx, i);
+    container.appendChild(div);
+  });
+}
+
+function selectAnswer(qIdx, optIdx) {
+  const opt = QUESTIONS[qIdx].options[optIdx];
+  DIMS.forEach(d => { state.scores[d] += opt.scores[d]; });
+  state.answers.push(optIdx);
+  if (qIdx + 1 < QUESTIONS.length) {
+    state.current = qIdx + 1;
+    renderQuiz(qIdx + 1);
+  } else {
+    showResult();
+  }
+}
+
+function normalizeScores() {
+  const result = {};
+  DIMS.forEach(d => {
+    const raw = state.scores[d];
+    result[d] = Math.round((raw - 20) / 80 * 100);
+    result[d] = Math.max(0, Math.min(100, result[d]));
+  });
+  return result;
+}
+
+function matchAnimalType(scores) {
+  let minDist = Infinity, best = ANIMAL_TYPES[0];
+  ANIMAL_TYPES.forEach(type => {
+    let dist = 0;
+    DIMS.forEach(d => { dist += (scores[d] - type.template[d]) ** 2; });
+    dist = Math.sqrt(dist);
+    if (dist < minDist) { minDist = dist; best = type; }
+  });
+  return best;
+}
+
+function generateTags(scores) {
+  const tags = [];
+  TAG_RULES.forEach(rule => {
+    if (rule.check(scores) && tags.length < 4) tags.push(rule.tag);
+  });
+  if (tags.length === 0) tags.push('均衡发展');
+  return tags;
+}
+
+function showResult() {
+  const scores = normalizeScores();
+  const animal = matchAnimalType(scores);
+  const tags = generateTags(scores);
+
+  document.getElementById('resultEmoji').textContent = animal.emoji;
+  document.getElementById('resultType').textContent = `${animal.name} ${getAvgScore(scores)}`;
+  document.getElementById('resultEn').textContent = animal.en;
+  document.getElementById('resultSummary').textContent = animal.summary;
+
+  document.getElementById('tagsContainer').innerHTML = tags.map(t => `<span class="tag">${t}</span>`).join('');
+
+  const dimContainer = document.getElementById('dimensionsContainer');
+  dimContainer.innerHTML = '';
+  DIMS.forEach(d => {
+    dimContainer.innerHTML += `
+      <div class="dim-row">
+        <div class="dim-label"><span class="dim-name">${DIM_NAMES[d]}</span><span class="dim-value">${scores[d]}</span></div>
+        <div class="dim-bar"><div class="dim-fill" data-value="${scores[d]}"></div></div>
+      </div>`;
+  });
+
+  document.getElementById('interpretation').textContent = animal.interpretation(scores);
+
+  showPage('result');
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.dim-fill').forEach(bar => {
+      bar.style.width = bar.dataset.value + '%';
+    });
+  });
+}
+
+function getAvgScore(scores) {
+  const sum = DIMS.reduce((a, d) => a + scores[d], 0);
+  return (sum / DIMS.length / 100).toFixed(1);
+}
+
+function showPoster() {
+  const scores = normalizeScores();
+  const animal = matchAnimalType(scores);
+  const tags = generateTags(scores);
+  const canvas = document.getElementById('posterCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 750, H = 1100;
+
+  // Background
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, '#FF6B9D');
+  grad.addColorStop(1, '#C084FC');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Card
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
+  roundRect(ctx, 30, 30, W - 60, H - 60, 24);
+  ctx.fill();
+
+  // Title
+  ctx.fillStyle = '#2D1B33';
+  ctx.font = 'bold 28px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('lesbti - 关系气场测评', W / 2, 90);
+
+  // Emoji
+  ctx.font = '80px serif';
+  ctx.fillText(animal.emoji, W / 2, 195);
+
+  // Type
+  ctx.font = 'bold 36px -apple-system, sans-serif';
+  ctx.fillStyle = '#2D1B33';
+  ctx.fillText(`${animal.name} ${getAvgScore(scores)}`, W / 2, 260);
+
+  ctx.font = '16px -apple-system, sans-serif';
+  ctx.fillStyle = '#8B7A94';
+  ctx.fillText(animal.en, W / 2, 290);
+
+  // Tags
+  ctx.font = '14px -apple-system, sans-serif';
+  const tagStr = tags.join('  ·  ');
+  ctx.fillStyle = '#FF6B9D';
+  ctx.fillText(tagStr, W / 2, 330);
+
+  // Dimensions
+  const barX = 80, barW = W - 160, barH = 14;
+  let y = 380;
+  DIMS.forEach(d => {
+    ctx.fillStyle = '#2D1B33';
+    ctx.font = 'bold 14px -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(DIM_NAMES[d], barX, y);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#FF6B9D';
+    ctx.fillText(scores[d], barX + barW, y);
+
+    y += 12;
+    ctx.fillStyle = '#F0E6F3';
+    roundRect(ctx, barX, y, barW, barH, 7);
+    ctx.fill();
+
+    const grd = ctx.createLinearGradient(barX, 0, barX + barW * scores[d] / 100, 0);
+    grd.addColorStop(0, '#FF6B9D');
+    grd.addColorStop(1, '#C084FC');
+    ctx.fillStyle = grd;
+    roundRect(ctx, barX, y, barW * scores[d] / 100, barH, 7);
+    ctx.fill();
+
+    y += 36;
+  });
+
+  // Summary
+  ctx.fillStyle = '#2D1B33';
+  ctx.font = '14px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  wrapText(ctx, animal.summary, W / 2, y + 20, W - 100, 22);
+
+  // Footer
+  ctx.fillStyle = '#8B7A94';
+  ctx.font = '12px -apple-system, sans-serif';
+  ctx.fillText('lesbti · 仅供娱乐', W / 2, H - 60);
+
+  document.getElementById('posterModal').classList.add('show');
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function wrapText(ctx, text, x, y, maxW, lineH) {
+  let line = '';
+  for (let i = 0; i < text.length; i++) {
+    const test = line + text[i];
+    if (ctx.measureText(test).width > maxW) {
+      ctx.fillText(line, x, y);
+      line = text[i];
+      y += lineH;
+    } else {
+      line = test;
+    }
+  }
+  if (line) ctx.fillText(line, x, y);
+}
+
+function savePoster() {
+  const canvas = document.getElementById('posterCanvas');
+  const link = document.createElement('a');
+  link.download = 'lesbti-result.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+function closePoster() {
+  document.getElementById('posterModal').classList.remove('show');
+}
+
+function restart() {
+  showPage('welcome');
+}
+
+init();
+</script>
+</body>
+</html>
